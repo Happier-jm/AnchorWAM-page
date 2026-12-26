@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AnchorWAM</title>
+<meta name="description" content="Project page for AnchorWAM, a world action model for robotic manipulation that imagines the next key event and adapts its execution pace. It shows the paper abstract, method figures, benchmark tables for LIBERO, LIBERO-Plus and RoboCasa, side-by-side simulation rollouts against Fast-WAM, real-robot results and a BibTeX entry. Similar to an academic paper landing page.">
+<meta name="description" content="AnchorWAM: Imagining Key Events for Faster and Reliable Robotic Manipulation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single reading column (max 1080px) with full-bleed figures; the hero carries a live "pace strip"
+   that steps through control steps — sparse far from key events, dense around them. */
+:root{
+  --bg:#f5f7f9; --surface:#ffffff; --sunk:#eaeef2; --ink:#16202a; --muted:#566371; --line:#d6dde4;
+  --event:#d9453b;        /* key events: grasp / release, anchors */
+  --pace:#2b5e8c;         /* trajectory / imagined motion */
+  --act:#2f8f83;          /* actions */
+  --ok:#2e7d4f; --fail:#b23b2e; --okbg:#e3f1e8; --failbg:#f8e6e3;
+  --f-display:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --radius:10px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --surface:#161d25; --sunk:#1c252f; --ink:#e3e9ef; --muted:#97a4b2; --line:#2a3540;
+  --event:#f0705f; --pace:#78a9d6; --act:#5cc0b2; --ok:#6cc58f; --fail:#ef8a7a; --okbg:#18301f; --failbg:#3a1f1b;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --surface:#161d25; --sunk:#1c252f; --ink:#e3e9ef; --muted:#97a4b2; --line:#2a3540;
+  --event:#f0705f; --pace:#78a9d6; --act:#5cc0b2; --ok:#6cc58f; --fail:#ef8a7a; --okbg:#18301f; --failbg:#3a1f1b;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.65;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--pace)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--pace);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h2{font-size:clamp(1.6rem,3.2vw,2.2rem);font-weight:700;letter-spacing:-.01em}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--event)}
+section{padding-block:56px}
+section + section{border-top:1px solid var(--line)}
+.lede{max-width:68ch;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:18px}
+
+/* hero */
+.hero{padding-block:56px 40px;text-align:left}
+.hero h1{font-size:clamp(2.8rem,8vw,5.2rem);font-weight:800;letter-spacing:-.03em}
+.hero h1 .a{color:var(--event)}
+.hero .subtitle{font-family:var(--f-display);font-size:clamp(1.2rem,2.6vw,1.65rem);font-weight:500;max-width:30ch;margin-top:10px;text-wrap:balance}
+.authors{margin-top:22px;display:flex;flex-direction:column;gap:4px}
+.authors .names{font-weight:500}
+.authors .aff{color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:500;font-size:.95rem;border:1px solid var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn svg{width:16px;height:16px;fill:currentColor}
+.btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+
+/* pace strip */
+.strip{margin-top:36px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 12px}
+.strip svg{display:block;width:100%;height:auto}
+.strip .cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font-size:.85rem;color:var(--muted);margin-top:6px}
+.strip text{font-family:var(--f-mono);font-size:13px;fill:var(--muted)}
+.strip .lbl{font-family:var(--f-body);font-size:14px;font-weight:600;fill:var(--ink)}
+.strip .evt{font-family:var(--f-body);font-size:13px;font-weight:600;fill:var(--event)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:28px}
+@media (max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--surface);padding:18px 18px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.stat .v{font-family:var(--f-display);font-size:clamp(1.6rem,3.4vw,2.2rem);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat .k{font-size:.88rem;color:var(--muted)}
+
+/* figures */
+figure{margin:0}
+.fig{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px;overflow:hidden}
+.fig img{display:block;width:100%;height:auto}
+figcaption{font-size:.9rem;color:var(--muted);margin-top:10px;max-width:90ch}
+figcaption b{color:var(--ink);font-weight:600}
+
+/* observation bars */
+.obs{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+@media (max-width:820px){.obs{grid-template-columns:minmax(0,1fr)}}
+.bars{display:flex;flex-direction:column;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.bar-row{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:12px;align-items:center}
+.bar-row .name{font-size:.9rem}
+.track{height:26px;background:var(--sunk);border-radius:4px;position:relative}
+.fill{height:100%;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:var(--surface);font-family:var(--f-mono);font-size:.85rem;font-weight:500}
+.bars .note{font-size:.82rem;color:var(--muted)}
+
+/* method */
+.comp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:820px){.comp{grid-template-columns:minmax(0,1fr)}}
+.comp article{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.comp .tag{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+.comp .tag.e{color:var(--event)} .comp .tag.p{color:var(--pace)}
+.comp p{color:var(--muted)}
+.note-line{font-size:.95rem;color:var(--muted);border-left:3px solid var(--act);padding-left:12px}
+
+/* tables */
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+th,td{padding:9px 14px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:600;color:var(--muted);font-size:.8rem;letter-spacing:.04em;border-bottom:1px solid var(--line)}
+thead tr:first-child th{color:var(--ink);font-size:.85rem}
+tbody tr + tr td{border-top:1px solid var(--line)}
+tr.ref td{color:var(--muted)}
+tr.base td{background:var(--sunk)}
+tr.ours td{font-weight:600}
+tr.ours td:first-child{color:var(--event)}
+tr.delta td{color:var(--act);font-weight:600}
+.tnote{font-size:.82rem;color:var(--muted);margin-top:8px}
+.tables{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:900px){.tables{grid-template-columns:minmax(0,1fr)}}
+
+/* rollouts */
+.tabs{display:inline-flex;gap:4px;background:var(--sunk);padding:4px;border-radius:999px}
+.tabs button{border:0;background:none;font:inherit;font-size:.92rem;padding:6px 16px;border-radius:999px;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0 / .08)}
+.pairs{display:flex;flex-direction:column;gap:22px}
+.pair{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.pair-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 14px}
+.pair-head .instr{font-weight:600}
+.pair-head .suite{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+.vids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.vids{grid-template-columns:minmax(0,1fr)}}
+.vid{display:flex;flex-direction:column;gap:6px;min-width:0}
+.vid video{width:100%;height:auto;display:block;border-radius:6px;background:#000}
+.vid-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem}
+.vid-meta .m{font-weight:600}
+.vid-meta .m.ours{color:var(--event)}
+.chip{font-family:var(--f-mono);font-size:.75rem;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok)} .chip.fail{background:var(--failbg);color:var(--fail)}
+.pair-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pair-ctl button{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:5px 12px;border-radius:999px;cursor:pointer}
+.pair-ctl .hint{font-size:.8rem;color:var(--muted)}
+
+/* real robot */
+.rr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.rr div{background:var(--surface);padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.rr .v{font-family:var(--f-display);font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.rr .v small{font-size:1rem;color:var(--muted);font-weight:500}
+.rr .k{font-size:.88rem;color:var(--muted)}
+
+/* bibtex */
+pre{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;overflow-x:auto;font-family:var(--f-mono);font-size:.85rem;line-height:1.55}
+.bib-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.copy{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:5px 12px;border-radius:999px;cursor:pointer}
+footer{padding-block:28px 48px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">World action model · Robotic manipulation</div>
+  <h1 style="margin-top:12px"><span class="a">Anchor</span>WAM</h1>
+  <p class="subtitle">Imagining Key Events for Faster and Reliable Robotic Manipulation</p>
+  <div class="authors">
+    <span class="names">Jiaming Huang, Sicheng He, Sunlai Chen, Haoyi Jiang, Qi Lu, Yi Pan, Zhewen Zou, Qiuting Yu, Jun Zhang, Wenqi Zhang, Xuhong Zhang, Zeke Wang, Jie Zhang</span>
+    <span class="aff">Zhejiang University · OmniAI Group of ZJU ACES Lab</span>
+  </div>
+  <nav class="links" aria-label="Resources">
+    <a class="btn" href="https://github.com/Happier-jm/AnchorWAM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>Code</a>
+    <a class="btn ghost" href="https://github.com/Happier-jm/AnchorWAM/blob/main/checkpoints/README.md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9zm0 2.2 6.6 3.3L12 11.8 5.4 8.5zM5 10.1l6 3v5.6l-6-3zm8 8.6v-5.6l6-3v5.6z"/></svg>Weights</a>
+    <a class="btn ghost" href="#citation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4H8.5c0 1.7.8 3 2.5 3.5V17c-3-.5-4-2.8-4-6zm7 0h4v4h-2.5c0 1.7.8 3 2.5 3.5V17c-3-.5-4-2.8-4-6z"/></svg>BibTeX</a>
+  </nav>
+
+  <figure class="strip" aria-label="Illustration of the execution pace">
+    <svg id="pace" viewBox="0 0 1000 150" role="img" aria-labelledby="pace-t">
+      <title id="pace-t">Each tick is one control step. The demonstration pace advances one frame per step; AnchorWAM takes longer strides far from key events and keeps the original pace around grasp and release.</title>
+    </svg>
+    <figcaption class="cap"><span>Each tick is one control step; both dots advance one tick at a time.</span><span>Illustration of anchor-aware progressive acceleration</span></figcaption>
+  </figure>
+
+  <div class="stats">
+    <div class="stat"><span class="v">97.80%</span><span class="k">success on LIBERO</span></div>
+    <div class="stat"><span class="v">+10.37</span><span class="k">points on LIBERO-Plus over Fast-WAM</span></div>
+    <div class="stat"><span class="v">+8.25</span><span class="k">points on RoboCasa Kitchen24 over Fast-WAM</span></div>
+    <div class="stat"><span class="v">23.7–35.3%</span><span class="k">fewer model calls per successful episode</span></div>
+  </div>
+</header>
+
+<section aria-labelledby="s-teaser">
+  <div class="stack">
+    <div class="eyebrow">Overview</div>
+    <h2 id="s-teaser">A goal for the next key event, and a pace that follows it</h2>
+    <figure>
+      <div class="fig"><img src="assets/figures/teaser.webp" alt="Two rollouts from the same initial state. Fast-WAM drifts off course and knocks the bottle over; AnchorWAM moves fast far from the grasp, slows down to correct, and places the bottle in the basket in 97 steps." loading="lazy" width="1779" height="924"></div>
+      <figcaption><b>With and without the key frame as a goal</b> (same task and initial state). Fast-WAM imagines only the next short motion and fails to grasp the bottle. AnchorWAM imagines the next key frame, moves fast where it can and slows down to correct before the grasp.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section aria-labelledby="s-abs">
+  <div class="stack">
+    <div class="eyebrow">Abstract</div>
+    <h2 id="s-abs">Abstract</h2>
+    <p class="lede" style="color:var(--ink)">World action models (WAMs) jointly learn future frames and actions, but they imagine and act at the fixed pace of the demonstrations, leaving the approach to a grasp or release without an explicit goal. We find that task success is most sensitive to the actions around such key events: accelerating one execution raises the failure rate by 9.4 percentage points when it contains a key event, but only by 1.7 points otherwise. Building on this finding, we introduce AnchorWAM, which uses key events both to set the pace of execution and to provide the goal of the actions. First, anchor-aware progressive acceleration samples training targets farther apart away from key events while preserving the original pace around them, so that motions take fewer control steps. Second, anchor tokens predict the visual features of the next key frame and condition both future-frame prediction and the action expert, guiding the approach toward it. Together, they make execution faster and more reliable, with no future-frame generation or teacher encoder at inference. Across LIBERO, LIBERO-Plus, and RoboCasa, AnchorWAM reduces model calls per successful episode by 23.7%–35.3%. Success reaches 97.80% on LIBERO and improves by 10.37 and 8.25 percentage points on LIBERO-Plus and RoboCasa, respectively. On a real robot, completion time falls from 40.1 s to 26.3 s (34.4% shorter), while success rises from 75% to 90%.</p>
+  </div>
+</section>
+
+<section aria-labelledby="s-obs">
+  <div class="obs">
+    <div class="stack">
+      <div class="eyebrow">Observation</div>
+      <h2 id="s-obs">Success depends most on the steps around key events</h2>
+      <p class="lede">We accelerate a single execution of Fast-WAM and measure how much the failure rate rises. Speeding through a grasp or release costs far more than speeding through free motion, so the pace should depend on where the next key event is.</p>
+    </div>
+    <div class="bars" role="img" aria-label="Excess failure rate: 9.4 percentage points when the accelerated execution contains a key event, 1.7 points otherwise.">
+      <div class="bar-row"><span class="name">Contains a key event</span><div class="track"><div class="fill" style="width:94%;background:var(--event)">+9.4 pts</div></div></div>
+      <div class="bar-row"><span class="name">No key event</span><div class="track"><div class="fill" style="width:17%;background:var(--pace)">+1.7</div></div></div>
+      <p class="note">Excess failure rate after accelerating one execution (percentage points; bar length to scale, full width = 10 points).</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="s-method">
+  <div class="stack">
+    <div class="eyebrow">Method</div>
+    <h2 id="s-method">Two uses of the same key events</h2>
+    <div class="comp">
+      <article>
+        <span class="tag p">Pace</span>
+        <h3>Anchor-aware progressive acceleration</h3>
+        <p>Training targets are sampled farther apart away from key events and at the original pace around them. Future frames and actions follow the same resampled timeline, so free motions take fewer control steps while grasps and releases keep their precision.</p>
+      </article>
+      <article>
+        <span class="tag e">Goal</span>
+        <h3>Anchor tokens</h3>
+        <p>Learnable tokens, encoded with the current frame and the instruction, predict the visual features of the next key frame. Future-frame prediction and the action expert read them through attention, which guides the approach toward the next grasp or release.</p>
+      </article>
+    </div>
+    <p class="note-line">At inference AnchorWAM generates no future frames and runs no teacher encoder; it uses the same replanning interval as Fast-WAM.</p>
+    <figure>
+      <div class="fig"><img src="assets/figures/overview.webp" alt="Overview of AnchorWAM: (a) anchor-aware progressive acceleration along a full episode; (b) the model with anchor tokens between the video expert and the action expert, trained with goal and delta losses on DINOv3 features of the next key frame." loading="lazy" width="1779" height="994"></div>
+      <figcaption><b>Overview of AnchorWAM.</b> (a) The stride grows with the distance to the next key frame and returns to the original pace near it. (b) Anchor tokens are trained to predict the next key frame's features and their change from the current frame; the action expert attends to them.</figcaption>
+    </figure>
+    <figure>
+      <div class="fig"><img src="assets/figures/keyframes.webp" alt="Rows of a closed-loop LIBERO episode: current frame, key frame decoded from the anchor tokens, predicted change, and the actual next key frame." loading="lazy" width="1779" height="612"></div>
+      <figcaption><b>Key frames predicted by the anchor tokens.</b> Each row is one step of a closed-loop LIBERO episode: the current frame, the key frame decoded from the anchor tokens, the predicted change, and the actual next key frame.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section aria-labelledby="s-results">
+  <div class="stack">
+    <div class="eyebrow">Results</div>
+    <h2 id="s-results">More successes in fewer steps</h2>
+    <p class="lede">Fast-WAM and AnchorWAM are evaluated under the same pipeline. Other methods are listed for reference; their results come from published sources with different training data and settings.</p>
+    <div class="tables">
+      <div>
+        <div class="tbl">
+          <table>
+            <caption class="sr-only" style="position:absolute;left:-9999px">Success rates (%) on LIBERO, LIBERO-Plus and RoboCasa Kitchen24</caption>
+            <thead>
+              <tr><th rowspan="2">Success rate (%)</th><th colspan="2">LIBERO</th><th colspan="2">LIBERO-Plus</th><th>RoboCasa</th></tr>
+              <tr><th>Avg.</th><th>Long</th><th>Avg.</th><th>Long</th><th>Kitchen24</th></tr>
+            </thead>
+            <tbody>
+              <tr class="ref"><td>OpenVLA-OFT</td><td>97.1</td><td>94.5</td><td>69.6</td><td>–</td><td>33.1*</td></tr>
+              <tr class="ref"><td>π0</td><td>94.2</td><td>85.2</td><td>53.6</td><td>–</td><td>62.5</td></tr>
+              <tr class="ref"><td>GR00T-N1</td><td>94.3</td><td>89.6</td><td>–</td><td>–</td><td>49.6</td></tr>
+              <tr class="ref"><td>GR00T-N1.5</td><td>86.5</td><td>76.0</td><td>66.3</td><td>–</td><td>64.1</td></tr>
+              <tr class="ref"><td>LingBot-VA</td><td>98.5</td><td>96.4†</td><td>69.5‡</td><td>–</td><td>–</td></tr>
+              <tr class="base"><td>Fast-WAM†</td><td>97.20</td><td>95.20</td><td>70.04</td><td>59.83</td><td>71.50</td></tr>
+              <tr class="ours"><td>AnchorWAM (ours)</td><td>97.80</td><td>96.60</td><td>80.41</td><td>76.18</td><td>79.75</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tnote">* reproduced by Pri4R; † evaluated by us; ‡ reported by ZimaBlue. Protocol details are in the supplementary material.</p>
+      </div>
+      <div>
+        <div class="tbl">
+          <table>
+            <caption style="position:absolute;left:-9999px">Control steps and model calls per episode</caption>
+            <thead>
+              <tr><th rowspan="2">Per episode</th><th colspan="2">LIBERO-Plus</th><th colspan="2">RoboCasa</th></tr>
+              <tr><th>Steps</th><th>Calls</th><th>Steps</th><th>Calls</th></tr>
+            </thead>
+            <tbody>
+              <tr class="base"><td>Fast-WAM</td><td>262.1</td><td>26.51</td><td>355.3</td><td>22.73</td></tr>
+              <tr class="ours"><td>AnchorWAM</td><td>191.1</td><td>19.47</td><td>252.9</td><td>16.31</td></tr>
+              <tr class="delta"><td>Change</td><td>−27.1%</td><td>−26.5%</td><td>−28.8%</td><td>−28.2%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tnote">Averaged over all episodes. Both methods execute 10 steps per call on LIBERO-Plus and 16 on RoboCasa.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="s-roll">
+  <div class="stack">
+    <div class="eyebrow">Simulation rollouts</div>
+    <h2 id="s-roll">Same initial state, side by side</h2>
+    <p class="lede">Each pair starts from the same initial state. Steps count control steps until success or the step limit. Play starts both videos together at the same rate.</p>
+    <div class="tabs" role="tablist" aria-label="Benchmark">
+      <button role="tab" id="tab-libero" aria-selected="true" aria-controls="pairs">LIBERO</button>
+      <button role="tab" id="tab-robocasa" aria-selected="false" aria-controls="pairs">RoboCasa</button>
+    </div>
+    <div class="pairs" id="pairs" role="tabpanel" aria-live="polite"></div>
+  </div>
+</section>
+
+<section aria-labelledby="s-real">
+  <div class="stack">
+    <div class="eyebrow">Real robot</div>
+    <h2 id="s-real">Table tidying on a real arm</h2>
+    <p class="lede">The policy runs with asynchronous execution on a real robot arm. AnchorWAM completes the task faster and more often than Fast-WAM.</p>
+    <div class="rr">
+      <div><span class="v">40.1 → 26.3 <small>s</small></span><span class="k">completion time, 34.4% shorter</span></div>
+      <div><span class="v">75 → 90 <small>%</small></span><span class="k">success rate</span></div>
+    </div>
+    <figure>
+      <div class="fig"><img src="assets/figures/real_robot.webp" alt="Real-robot table tidying. Top: Fast-WAM; middle: AnchorWAM at its grasps and releases; bottom: predicted feature distance to the next key frame over time, dropping at each grasp and place." loading="lazy" width="1779" height="629"></div>
+      <figcaption><b>Real-robot table tidying.</b> Top: Fast-WAM. Middle: AnchorWAM at its key events (red: grasps; blue: releases), at the same time stamps. Bottom: the anchor tokens' predicted distance to the next key frame falls toward each grasp and place.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="citation" aria-labelledby="s-cite">
+  <div class="stack">
+    <div class="bib-head"><h2 id="s-cite">Citation</h2><button class="copy" id="copy-bib" type="button">Copy BibTeX</button></div>
+<pre id="bib">@misc{huang2026anchorwam,
+  title   = {AnchorWAM: Imagining Key Events for Faster and Reliable Robotic Manipulation},
+  author  = {Huang, Jiaming and He, Sicheng and Chen, Sunlai and Jiang, Haoyi and Lu, Qi and Pan, Yi and Zou, Zhewen and Yu, Qiuting and Zhang, Jun and Zhang, Wenqi and Zhang, Xuhong and Wang, Zeke and Zhang, Jie},
+  year    = {2026}
+}</pre>
+  </div>
+</section>
+
+<footer>
+  <span>AnchorWAM builds on <a href="https://github.com/yuantianyuan01/FastWAM">Fast-WAM</a>. Benchmarks: LIBERO, LIBERO-Plus and RoboCasa.</span>
+</footer>
+</div>
+
+<script>
+(function(){
+  /* ---------- pace strip ---------- */
+  var svg = document.getElementById('pace'), NS = 'http://www.w3.org/2000/svg';
+  var X0 = 150, X1 = 975, N = 120;                 // demonstration frames shown
+  var events = [{f:44, t:'grasp'}, {f:92, t:'release'}];
+  function fx(f){ return X0 + (X1 - X0) * f / N; }
+  // illustrative stride: 1 near an event, growing with the distance to the next one (max 3)
+  function stride(f){
+    var next = events.find(function(e){ return e.f >= f; });
+    var prev = events.slice().reverse().find(function(e){ return e.f < f; });
+    if (prev && f - prev.f < 6) return 1;
+    if (!next) return 2;
+    var r = next.f - f;
+    return Math.max(1, Math.min(3, 1 + (r - 8) / 6));
+  }
+  var demo = [], ours = [];
+  for (var f = 0; f <= N; f++) demo.push(f);
+  for (var s = 0; s <= N; ) { ours.push(Math.round(s)); s += stride(s); }
+  if (ours[ours.length - 1] !== N) ours.push(N);
+  function el(n, a){ var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; }
+  function txt(x, y, s, cls, anchor){ var t = el('text', {x:x, y:y, 'class':cls || '', 'text-anchor':anchor || 'start'}); t.textContent = s; return t; }
+  var rows = [{y:52, pts:demo, name:'Demonstration pace', col:'var(--muted)'}, {y:112, pts:ours, name:'AnchorWAM', col:'var(--pace)'}];
+  events.forEach(function(e){
+    el('line', {x1:fx(e.f), x2:fx(e.f), y1:18, y2:134, stroke:'var(--event)', 'stroke-width':1.5, 'stroke-dasharray':'4 4'});
+    txt(fx(e.f), 14, e.t, 'evt', 'middle');
+  });
+  rows.forEach(function(r){
+    txt(0, r.y + 5, r.name, 'lbl');
+    el('line', {x1:X0, x2:X1, y1:r.y, y2:r.y, stroke:'var(--line)', 'stroke-width':2});
+    r.pts.forEach(function(p){ el('line', {x1:fx(p), x2:fx(p), y1:r.y - 7, y2:r.y + 7, stroke:r.col, 'stroke-width':1.4}); });
+    r.dot = el('circle', {cx:fx(0), cy:r.y, r:7, fill:r.col === 'var(--muted)' ? 'var(--ink)' : 'var(--pace)'});
+    r.count = txt(X1, r.y - 14, '', '', 'end');
+  });
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var i = 0, timer = null;
+  function draw(){
+    rows.forEach(function(r){
+      var k = Math.min(i, r.pts.length - 1);
+      r.dot.setAttribute('cx', fx(r.pts[k]));
+      r.count.textContent = (k + 1) + ' steps';
+    });
+  }
+  function tick(){
+    draw(); i++;
+    if (i > demo.length + 12) i = 0;
+  }
+  if (reduce) { i = demo.length; draw(); }
+  else { draw(); timer = setInterval(tick, 70); }
+
+  /* ---------- rollouts ---------- */
+  var CLIPS = [
+    {b:'libero', suite:'LIBERO-Object', instr:'Pick up the tomato sauce and place it in the basket', id:'libero_object_t5_r45', f:[false,400], a:[true,169]},
+    {b:'libero', suite:'LIBERO-Goal', instr:'Open the top drawer and put the bowl inside', id:'libero_goal_t3_r40', f:[false,400], a:[true,145]},
+    {b:'libero', suite:'LIBERO-Long', instr:'Put both the alphabet soup and the tomato sauce in the basket', id:'libero_10_t0_r49', f:[false,700], a:[true,221]},
+    {b:'libero', suite:'LIBERO-Long', instr:'Put both the cream cheese box and the butter in the basket', id:'libero_10_t1_r45', f:[true,281], a:[true,187]},
+    {b:'libero', suite:'LIBERO-Long', instr:'Pick up the book and place it in the back compartment of the caddy', id:'libero_10_t5_r28', f:[true,182], a:[true,110]},
+    {b:'libero', suite:'LIBERO-Spatial', instr:'Pick up the black bowl between the plate and the ramekin and place it on the plate', id:'libero_spatial_t0_r47', f:[true,108], a:[true,64]},
+    {b:'robocasa', suite:'PnPCounterToCab', instr:'Pick the object from the counter and place it in the cabinet', id:'PnPCounterToCab_r1', f:[false,500], a:[true,183]},
+    {b:'robocasa', suite:'CoffeeSetupMug', instr:'Place the mug under the coffee machine dispenser', id:'CoffeeSetupMug_r2', f:[false,600], a:[true,172]},
+    {b:'robocasa', suite:'OpenDrawer', instr:'Open the drawer', id:'OpenDrawer_r0', f:[false,500], a:[true,134]},
+    {b:'robocasa', suite:'PnPCounterToStove', instr:'Pick the object from the counter and place it on the stove', id:'PnPCounterToStove_r3', f:[false,500], a:[true,182]},
+    {b:'robocasa', suite:'TurnOnSinkFaucet', instr:'Turn on the sink faucet', id:'TurnOnSinkFaucet_r4', f:[false,500], a:[true,139]},
+    {b:'robocasa', suite:'PnPCounterToSink', instr:'Pick the object from the counter and place it in the sink', id:'PnPCounterToSink_r4', f:[true,559], a:[true,205]},
+    {b:'robocasa', suite:'TurnOnMicrowave', instr:'Turn on the microwave', id:'TurnOnMicrowave_r4', f:[true,354], a:[true,122]}
+  ];
+  var host = document.getElementById('pairs');
+  function chip(r){ return '<span class="chip ' + (r[0] ? 'ok' : 'fail') + '">' + (r[0] ? 'success' : 'failure') + ' · ' + r[1] + ' steps</span>'; }
+  function vid(c, m, label, r){
+    var src = 'assets/videos/' + c.b + '/' + c.id + '_' + m;
+    return '<div class="vid"><video muted playsinline preload="none" poster="' + src + '.jpg" src="' + src + '.mp4"></video>' +
+      '<div class="vid-meta"><span class="m' + (m === 'anchorwam' ? ' ours' : '') + '">' + label + '</span>' + chip(r) + '</div></div>';
+  }
+  function render(b){
+    host.innerHTML = CLIPS.filter(function(c){ return c.b === b; }).map(function(c){
+      return '<article class="pair"><div class="pair-head"><span class="instr">' + c.instr + '</span><span class="suite">' + c.suite + '</span></div>' +
+        '<div class="vids">' + vid(c, 'fastwam', 'Fast-WAM', c.f) + vid(c, 'anchorwam', 'AnchorWAM', c.a) + '</div>' +
+        '<div class="pair-ctl"><button type="button" data-act="play">Play both</button><button type="button" data-act="restart">Restart</button>' +
+        '<span class="hint">AnchorWAM stops when the task is done.</span></div></article>';
+    }).join('');
+  }
+  host.addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-act]'); if (!btn) return;
+    var vs = btn.closest('.pair').querySelectorAll('video');
+    var playing = !vs[0].paused || !vs[1].paused;
+    if (btn.dataset.act === 'restart') { vs.forEach(function(v){ v.currentTime = 0; }); playing = false; }
+    if (playing) { vs.forEach(function(v){ v.pause(); }); btn.textContent = 'Play both'; }
+    else {
+      vs.forEach(function(v){ var p = v.play(); if (p && p.catch) p.catch(function(){}); });
+      var pb = btn.closest('.pair').querySelector('[data-act="play"]'); pb.textContent = 'Pause';
+    }
+  });
+  var tabs = document.querySelectorAll('[role="tab"]');
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      tabs.forEach(function(o){ o.setAttribute('aria-selected', String(o === t)); });
+      render(t.id.replace('tab-', ''));
+    });
+    t.addEventListener('keydown', function(e){
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var o = t === tabs[0] ? tabs[1] : tabs[0]; o.focus(); o.click();
+    });
+  });
+  render('libero');
+
+  /* ---------- citation ---------- */
+  document.getElementById('copy-bib').addEventListener('click', function(){
+    var b = this, text = document.getElementById('bib').textContent;
+    function sel(){ var r = document.createRange(); r.selectNodeContents(document.getElementById('bib')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected, press Ctrl+C'; }
+    try { navigator.clipboard.writeText(text).then(function(){ b.textContent = 'Copied'; setTimeout(function(){ b.textContent = 'Copy BibTeX'; }, 1600); }, sel); } catch (e) { sel(); }
+  });
+})();
+</script>
+
+</body>
+</html>
