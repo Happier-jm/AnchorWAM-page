@@ -321,7 +321,6 @@ footer .tl span{color:var(--tr-l)}
   <div class="tabs" role="tablist" id="tbtabs">
     <button class="tab" role="tab" aria-selected="true" data-t="t1">Success rate</button>
     <button class="tab" role="tab" aria-selected="false" data-t="t2">Efficiency</button>
-    <button class="tab" role="tab" aria-selected="false" data-t="t3">Ablation</button>
   </div>
   <div class="tablewrap" id="t1"><table>
     <thead><tr><th>Method</th><th>LIBERO Avg.</th><th>LIBERO Long</th><th>LIBERO-Plus Avg.</th><th>LIBERO-Plus Long</th><th>RoboCasa Kitchen24</th></tr></thead>
@@ -340,18 +339,6 @@ footer .tl span{color:var(--tr-l)}
       <tr class="base"><td>Fast-WAM</td><td>262.1</td><td>26.51</td><td>355.3</td><td>22.73</td></tr>
       <tr class="ours"><td>AnchorWAM (ours)</td><td>191.1</td><td>19.47</td><td>252.9</td><td>16.31</td></tr>
       <tr class="delta"><td>vs. Fast-WAM</td><td>−27.1%</td><td>−26.5%</td><td>−28.8%</td><td>−28.2%</td></tr>
-    </tbody></table></div>
-  <div class="tablewrap" id="t3" hidden><table>
-    <thead><tr><th>Acceleration</th><th>Anchor tokens</th><th>LIBERO-Plus SR ↑</th><th>Steps ↓</th><th>RoboCasa SR ↑</th><th>Steps ↓</th></tr></thead>
-    <tbody>
-      <tr class="base"><td>–</td><td>–</td><td>70.04</td><td>159.8</td><td>71.50</td><td>281.1</td></tr>
-      <tr><td>Uniform (2×)</td><td>–</td><td>67.20</td><td>107.4</td><td>68.75</td><td>171.2</td></tr>
-      <tr><td>Uniform (2×)</td><td>✓</td><td>68.13</td><td>105.9</td><td>69.83</td><td>168.6</td></tr>
-      <tr><td>Anchor-aware</td><td>–</td><td>73.86</td><td>121.5</td><td>74.00</td><td>187.4</td></tr>
-      <tr><td>–</td><td>✓</td><td>74.84</td><td>159.2</td><td>76.75</td><td>282.0</td></tr>
-      <tr><td>Anchor-aware w/o L<sub>goal</sub></td><td>✓</td><td>77.08</td><td>118.4</td><td>76.50</td><td>180.2</td></tr>
-      <tr><td>Anchor-aware w/o L<sub>delta</sub></td><td>✓</td><td>78.86</td><td>117.6</td><td>78.33</td><td>178.7</td></tr>
-      <tr class="ours"><td>Anchor-aware</td><td>✓</td><td>80.41</td><td>117.9</td><td>79.75</td><td>179.1</td></tr>
     </tbody></table></div>
   <p class="note" id="tnote">Fast-WAM and AnchorWAM are evaluated under the same pipeline; other rows come from published sources with different training data and settings and serve only as a reference. Standard LIBERO is near saturation.</p>
 </div></section>
@@ -452,7 +439,7 @@ const C={key:V('--key-m'),keyt:V('--key-t'),tr:V('--tr-m'),trt:V('--tr-t'),ink:V
 
 /* tabs */
 document.querySelectorAll('#tbtabs .tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tbtabs .tab').forEach(x=>x.setAttribute('aria-selected',x===b));
-  ['t1','t2','t3'].forEach(id=>document.getElementById(id).hidden=id!==b.dataset.t);});
+  ['t1','t2'].forEach(id=>document.getElementById(id).hidden=id!==b.dataset.t);});
 /* key events (seconds of footage; clips play in real time) */
 const EV={b:{ev:[7.5,11.0,16.5,20.0,25.5,28.0],end:32.0},o:{ev:[4.5,6.5,10.5,12.5,16.5,18.5],end:20.0}};
 const SPAN=33,LBL=['grasp','place','grasp','place','grasp','place'];
