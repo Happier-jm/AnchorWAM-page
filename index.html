@@ -201,29 +201,6 @@ footer .tl{font-family:var(--serif);font-style:italic;font-size:22px;color:var(-
 footer .tl span{color:var(--tr-l)}
 .rt{font-size:22px;font-weight:600;margin:34px 0 16px}.rt small{display:block;font-size:14px;font-weight:400;color:var(--d-muted);margin-top:4px}
 .pen{margin-top:64px}
-
-/* simulation rollouts */
-.ro-tabs{display:flex;gap:8px;margin-top:32px;flex-wrap:wrap}
-.ro-list{display:flex;flex-direction:column;gap:22px;margin-top:20px}
-.ro-pair{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.ro-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 14px}
-.ro-head .ins{font-weight:600;color:var(--ink)}
-.ro-head .suite{font-family:var(--mono);font-size:13px;color:var(--muted)}
-.ro-vids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.ro-vid{display:flex;flex-direction:column;gap:6px;min-width:0}
-.ro-vid video{width:100%;height:auto;border-radius:10px;background:#000;cursor:pointer}
-.ro-vid.ours video{box-shadow:0 0 0 2px var(--key)}
-.ro-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
-.ro-meta .m{font-weight:600;color:var(--ink2)}
-.ro-vid.ours .ro-meta .m{color:var(--key-t)}
-.ro-chip{font-family:var(--mono);font-size:12px;padding:2px 9px;border-radius:999px;white-space:nowrap}
-.ro-chip.ok{background:rgba(20,144,126,.12);color:var(--tr-t)}
-.ro-chip.fail{background:rgba(29,43,35,.07);color:var(--muted)}
-.ro-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.ro-ctl button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:5px 14px;border-radius:999px;cursor:pointer}
-.ro-ctl button:hover{border-color:var(--ink2)}
-.ro-ctl .hint{font-size:13px;color:var(--muted)}
-@media (max-width:720px){.ro-vids{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -231,7 +208,7 @@ footer .tl span{color:var(--tr-l)}
 <!-- ===== 0 · NAV ===== -->
 <nav><div class="wrap">
   <a class="logo" href="#top"><img src="assets/icons/anchorwam-mark.svg" width="26" height="26" alt="">AnchorWAM</a>
-  <div class="links"><a href="#overview">Overview</a><a href="#abstract">Abstract</a><a href="#insight">Insight</a><a href="#method">Method</a><a href="#results">Results</a><a href="#rollouts">Rollouts</a><a href="#real">Real robot</a><a href="#citation">Citation</a></div><a class="navbtn" id="navpaper" href="#top">Paper</a>
+  <div class="links"><a href="#overview">Overview</a><a href="#abstract">Abstract</a><a href="#insight">Insight</a><a href="#method">Method</a><a href="#results">Results</a><a href="#real">Real robot</a><a href="#citation">Citation</a></div><a class="navbtn" id="navpaper" href="#top">Paper</a>
 </div></nav>
 
 <!-- ===== 1 · HERO ===== -->
@@ -379,18 +356,6 @@ footer .tl span{color:var(--tr-l)}
   <p class="note" id="tnote">Fast-WAM and AnchorWAM are evaluated under the same pipeline; other rows come from published sources with different training data and settings and serve only as a reference. Standard LIBERO is near saturation.</p>
 </div></section>
 
-<!-- ===== 7b · SIMULATION ROLLOUTS ===== -->
-<section id="rollouts" class="alt"><div class="wrap">
-  <div class="kicker">Simulation rollouts</div>
-  <h2>Same initial state, <em>side by side.</em></h2>
-  <p class="lede">Each pair starts from the same initial state. Steps count control steps until success or the step limit. “Play both” starts the two videos together at the same rate.</p>
-  <div class="ro-tabs" role="tablist" id="rotabs">
-    <button class="tab" role="tab" aria-selected="true" data-b="libero">LIBERO</button>
-    <button class="tab" role="tab" aria-selected="false" data-b="robocasa">RoboCasa</button>
-  </div>
-  <div class="ro-list" id="rolist" role="tabpanel" aria-live="polite"></div>
-</div></section>
-
 <!-- ===== 8 · REAL ROBOT ===== -->
 <section id="real" class="dark"><div class="wrap">
   <div class="kicker">Real robot · AgileX PiPER</div>
@@ -510,44 +475,5 @@ if(LINKS.paper)navpaper.href=LINKS.paper;
 document.getElementById('copy').onclick=function(){const t=document.getElementById('bib').innerText.replace(/^Copy\s*/,'');navigator.clipboard&&navigator.clipboard.writeText(t);this.textContent='Copied';setTimeout(()=>this.textContent='Copy',1500)};
 </script>
 <script src="assets/cartoon-v5.js"></script>
-
-<script>
-(function(){
-  var CLIPS=[
-    {b:'libero',suite:'LIBERO-Object',instr:'Pick up the tomato sauce and place it in the basket',id:'libero_object_t5_r45',f:[false,400],a:[true,169]},
-    {b:'libero',suite:'LIBERO-Goal',instr:'Open the top drawer and put the bowl inside',id:'libero_goal_t3_r40',f:[false,400],a:[true,145]},
-    {b:'libero',suite:'LIBERO-Long',instr:'Put both the alphabet soup and the tomato sauce in the basket',id:'libero_10_t0_r49',f:[false,700],a:[true,221]},
-    {b:'libero',suite:'LIBERO-Long',instr:'Put both the cream cheese box and the butter in the basket',id:'libero_10_t1_r45',f:[true,281],a:[true,187]},
-    {b:'libero',suite:'LIBERO-Long',instr:'Pick up the book and place it in the back compartment of the caddy',id:'libero_10_t5_r28',f:[true,182],a:[true,110]},
-    {b:'libero',suite:'LIBERO-Spatial',instr:'Pick up the black bowl between the plate and the ramekin and place it on the plate',id:'libero_spatial_t0_r47',f:[true,108],a:[true,64]},
-    {b:'robocasa',suite:'PnPCounterToCab',instr:'Pick the object from the counter and place it in the cabinet',id:'PnPCounterToCab_r1',f:[false,500],a:[true,183]},
-    {b:'robocasa',suite:'CoffeeSetupMug',instr:'Place the mug under the coffee machine dispenser',id:'CoffeeSetupMug_r2',f:[false,600],a:[true,172]},
-    {b:'robocasa',suite:'OpenDrawer',instr:'Open the drawer',id:'OpenDrawer_r0',f:[false,500],a:[true,134]},
-    {b:'robocasa',suite:'PnPCounterToStove',instr:'Pick the object from the counter and place it on the stove',id:'PnPCounterToStove_r3',f:[false,500],a:[true,182]},
-    {b:'robocasa',suite:'TurnOnSinkFaucet',instr:'Turn on the sink faucet',id:'TurnOnSinkFaucet_r4',f:[false,500],a:[true,139]},
-    {b:'robocasa',suite:'PnPCounterToSink',instr:'Pick the object from the counter and place it in the sink',id:'PnPCounterToSink_r4',f:[true,559],a:[true,205]},
-    {b:'robocasa',suite:'TurnOnMicrowave',instr:'Turn on the microwave',id:'TurnOnMicrowave_r4',f:[true,354],a:[true,122]}
-  ];
-  var host=document.getElementById('rolist');
-  function chip(r){return '<span class="ro-chip '+(r[0]?'ok':'fail')+'">'+(r[0]?'success':'failure')+' · '+r[1]+' steps</span>';}
-  function vid(c,m,label,r){var src='assets/videos/'+c.b+'/'+c.id+'_'+m;
-    return '<div class="ro-vid'+(m==='anchorwam'?' ours':'')+'"><video muted playsinline preload="none" poster="'+src+'.jpg" src="'+src+'.mp4"></video><div class="ro-meta"><span class="m">'+label+'</span>'+chip(r)+'</div></div>';}
-  function render(b){host.innerHTML=CLIPS.filter(function(c){return c.b===b}).map(function(c){
-    return '<article class="ro-pair"><div class="ro-head"><span class="ins">'+c.instr+'</span><span class="suite">'+c.suite+'</span></div><div class="ro-vids">'+vid(c,'fastwam','Fast-WAM',c.f)+vid(c,'anchorwam','AnchorWAM',c.a)+'</div><div class="ro-ctl"><button type="button" data-act="play">Play both</button><button type="button" data-act="restart">Restart</button><span class="hint">AnchorWAM stops when the task is done.</span></div></article>';}).join('');}
-  function toggle(pair,restart){var vs=pair.querySelectorAll('video'),pb=pair.querySelector('[data-act="play"]');
-    var playing=!vs[0].paused||!vs[1].paused;
-    if(restart){vs.forEach(function(v){v.currentTime=0});playing=false;}
-    if(playing){vs.forEach(function(v){v.pause()});pb.textContent='Play both';}
-    else{vs.forEach(function(v){var p=v.play();if(p&&p.catch)p.catch(function(){})});pb.textContent='Pause';}}
-  host.addEventListener('click',function(e){var pair=e.target.closest('.ro-pair');if(!pair)return;
-    var btn=e.target.closest('button[data-act]');
-    if(btn)toggle(pair,btn.dataset.act==='restart');else if(e.target.tagName==='VIDEO')toggle(pair,false);});
-  host.addEventListener('ended',function(e){var pair=e.target.closest('.ro-pair');if(!pair)return;
-    var vs=pair.querySelectorAll('video');if(vs[0].ended&&vs[1].ended)pair.querySelector('[data-act="play"]').textContent='Play both';},true);
-  document.querySelectorAll('#rotabs .tab').forEach(function(t){t.onclick=function(){
-    document.querySelectorAll('#rotabs .tab').forEach(function(x){x.setAttribute('aria-selected',x===t)});render(t.dataset.b);};});
-  render('libero');
-})();
-</script>
 </body>
 </html>
